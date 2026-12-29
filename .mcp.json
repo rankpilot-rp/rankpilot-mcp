@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "rankpilot": {
+      "type": "http",
+      "url": "https://rankpilot.dev/api/mcp"
+    }
+  }
+}

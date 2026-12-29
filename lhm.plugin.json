@@ -1,0 +1,1222 @@
+{
+  "identifier": "rankpilot-rp-rankpilot-mcp",
+  "name": "Rankpilot.dev - SEO Autopilot",
+  "version": "1.0.0",
+  "description": "Plan, edit and publish your Rankpilot SEO articles, and check your traffic, site health and AI visibility, by chatting with Claude. You need a Rankpilot account with an active plan or free trial.",
+  "author": "Elite CG Media",
+  "authorUrl": "https://rankpilot.dev",
+  "homepage": "https://rankpilot.dev/features/claude-mcp",
+  "icon": "https://rankpilot.dev/rankpilot-logo.png",
+  "category": "productivity",
+  "cloudEndpoint": "https://rankpilot.dev/api/mcp",
+  "tags": [
+    "seo",
+    "blog",
+    "content calendar",
+    "publishing",
+    "keywords",
+    "site health",
+    "ai visibility"
+  ],
+  "tools": [
+    {
+      "name": "list_websites",
+      "description": "List the user's websites and languages, with ids, status and timezone. Includes websites of teams the user belongs to.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {}
+      }
+    },
+    {
+      "name": "get_plan_status",
+      "description": "Show the user's Rankpilot plan and usage: if it is active, billed through Stripe or Shopify, monthly or yearly, price for each website, next date, articles, keywords and websites, and the links for what can only be done in the dashboard. For teams of other people it shows only if their plan is active.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {}
+      }
+    },
+    {
+      "name": "list_articles",
+      "description": "List articles on the content calendar by date, without their text. Without dates it shows today until the end of the calendar.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "website_id": {
+            "description": "The website id. Needed when the account has more than one website.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "language_id": {
+            "description": "The language id. Needed when the website has more than one language.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "from": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "scheduled",
+              "draft",
+              "published"
+            ]
+          },
+          "page": {
+            "default": 1,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "default": 25,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        }
+      }
+    },
+    {
+      "name": "get_article",
+      "description": "Read one article: text as HTML, meta description, keywords, image state, and the version needed to change or publish it.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "website_id": {
+            "description": "The website id. Needed when the account has more than one website.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "language_id": {
+            "description": "The language id. Needed when the website has more than one language.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "article_id": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          }
+        },
+        "required": [
+          "article_id"
+        ]
+      }
+    },
+    {
+      "name": "check_connection",
+      "description": "Check if the platforms that articles are published to are connected and working.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "website_id": {
+            "description": "The website id. Needed when the account has more than one website.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "language_id": {
+            "description": "The language id. Needed when the website has more than one language.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          }
+        }
+      }
+    },
+    {
+      "name": "list_notifications",
+      "description": "Show the user's Rankpilot notifications, newest first, for example articles published overnight.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "unread_only": {
+            "default": false,
+            "type": "boolean"
+          },
+          "page": {
+            "default": 1,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "default": 25,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        }
+      }
+    },
+    {
+      "name": "get_task_status",
+      "description": "Show the state of a writing, publishing or calendar task: done, failed, not_done or still running.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          }
+        },
+        "required": [
+          "task_id"
+        ]
+      }
+    },
+    {
+      "name": "swap_articles",
+      "description": "Swap the dates of two planned articles. Both dates need an article that is not published, not in the past, and not already written today.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "website_id": {
+            "description": "The website id. Needed when the account has more than one website.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "language_id": {
+            "description": "The language id. Needed when the website has more than one language.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "date_a": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "date_b": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "date_a",
+          "date_b"
+        ]
+      }
+    },
+    {
+      "name": "set_keywords",
+      "description": "Replace the keywords of a planned article that is not written yet. Rankpilot then makes a new title and summary for it.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "website_id": {
+            "description": "The website id. Needed when the account has more than one website.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "language_id": {
+            "description": "The language id. Needed when the website has more than one language.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "article_id": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "keywords": {
+            "minItems": 1,
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 80
+            }
+          }
+        },
+        "required": [
+          "article_id",
+          "keywords"
+        ]
+      }
+    },
+    {
+      "name": "generate_article",
+      "description": "Let Rankpilot write today's article with its images. Works once per day per language, only when today's article is not written. Takes a title when nothing is planned for today.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "website_id": {
+            "description": "The website id. Needed when the account has more than one website.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "language_id": {
+            "description": "The language id. Needed when the website has more than one language.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "article_id": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      }
+    },
+    {
+      "name": "save_article",
+      "description": "Save changes to an article that already has text. Only the fields sent change. content_html replaces the whole text. This does not change the live website.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "website_id": {
+            "description": "The website id. Needed when the account has more than one website.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "language_id": {
+            "description": "The language id. Needed when the website has more than one language.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "article_id": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "The article version, as returned when the article was read or saved."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "content_html": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500000
+          },
+          "meta_description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "medical_section_ids": {
+            "description": "The full list of medical review sections this article should show. Owner only.",
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "allow_image_removal": {
+            "default": false,
+            "description": "true allows the save to remove images from the article.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "article_id",
+          "version"
+        ]
+      }
+    },
+    {
+      "name": "get_visitors",
+      "description": "Show the website's Google Analytics numbers: visits, visitors, page views, bounce rate, change from the period before, top 10 pages, sources and countries.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "website_id": {
+            "description": "The website id. Needed when the account has more than one website.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "period": {
+            "default": "30d",
+            "description": "Last 7, 30 or 90 days, or 1 year, until yesterday.",
+            "type": "string",
+            "enum": [
+              "7d",
+              "30d",
+              "90d",
+              "1y"
+            ]
+          },
+          "daily_trend": {
+            "default": false,
+            "description": "true also returns the visits for each day from organic search, paid search and direct.",
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_search_data",
+      "description": "Show the website's Google Search Console numbers: clicks, impressions, average position, and the keywords it ranks for. Page 2 of Google is position 11 to 20.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "website_id": {
+            "description": "The website id. Needed when the account has more than one website.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "period": {
+            "default": "30d",
+            "description": "Last 7, 30 or 90 days, or 1 year, until yesterday.",
+            "type": "string",
+            "enum": [
+              "7d",
+              "30d",
+              "90d",
+              "1y"
+            ]
+          },
+          "position_from": {
+            "description": "Only keywords at this position or lower in Google, for example 11.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "position_to": {
+            "description": "Only keywords up to this position, for example 20.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "page": {
+            "default": 1,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "default": 25,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        }
+      }
+    },
+    {
+      "name": "get_article_results",
+      "description": "Show which published Rankpilot articles are in the website's 10 most viewed pages, with their page views and visitors.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "website_id": {
+            "description": "The website id. Needed when the account has more than one website.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "period": {
+            "default": "30d",
+            "description": "Last 7, 30 or 90 days, or 1 year, until yesterday.",
+            "type": "string",
+            "enum": [
+              "7d",
+              "30d",
+              "90d",
+              "1y"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "get_value_delivered",
+      "description": "Show what Rankpilot delivered for this website: articles written, money and time saved, traffic value, and the total compared to the monthly price.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "website_id": {
+            "description": "The website id. Needed when the account has more than one website.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "language_id": {
+            "description": "The language id. Needed when the website has more than one language.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_keyword_ideas",
+      "description": "Show Rankpilot's keyword suggestions, made from the website's own Google search data.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "website_id": {
+            "description": "The website id. Needed when the account has more than one website.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "tag": {
+            "type": "string",
+            "enum": [
+              "quick_win",
+              "trending",
+              "big_goal"
+            ]
+          },
+          "page": {
+            "default": 1,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "default": 25,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        }
+      }
+    },
+    {
+      "name": "regenerate_calendar",
+      "description": "Replace all upcoming planned articles that have no text yet with a new plan. Articles with text are kept. Account owner only, once every 24 hours for each website. Without confirm: true it changes nothing and returns a warning.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "website_id": {
+            "description": "The website id. Needed when the account has more than one website.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "language_ids": {
+            "description": "Only these languages. Without it, all languages of the website.",
+            "minItems": 1,
+            "maxItems": 21,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{24}$"
+            }
+          },
+          "confirm": {
+            "default": false,
+            "description": "false: nothing changes and a preview is returned. true: the change is made.",
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_brand",
+      "description": "Show the website's business profile, voice, writer notes, image instructions, sections and automation, with the versions needed to change them, the limits, and if planned articles use older settings.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "website_id": {
+            "description": "The website id. Needed when the account has more than one website.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          }
+        }
+      }
+    },
+    {
+      "name": "update_business_profile",
+      "description": "Change the business profile: services, audience, competitors, service areas, topics and places to avoid, timezone. A list replaces the whole list. Without confirm: true it changes nothing and returns the changes.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "website_id": {
+            "description": "The website id. Needed when the account has more than one website.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "The version of these settings, as returned when they were read or last changed."
+          },
+          "services": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "service_areas": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "target_audience": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "competitors": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "excluded_topics": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "excluded_locations": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "audience_type": {
+            "description": "Who the business sells to.",
+            "type": "string",
+            "enum": [
+              "residential",
+              "commercial",
+              "both"
+            ]
+          },
+          "timezone": {
+            "description": "A timezone like Europe/London, or \"auto\" to use the one found on the website.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "confirm": {
+            "default": false,
+            "description": "false: nothing changes and a preview is returned. true: the change is made.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "version"
+        ]
+      }
+    },
+    {
+      "name": "update_writing",
+      "description": "Change the voice, the writer notes (standing rules for every article) or the image instructions. Text replaces the old text; an empty text removes it. Without confirm: true it changes nothing and returns the changes. Rankpilot checks the text before it saves.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "website_id": {
+            "description": "The website id. Needed when the account has more than one website.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "The version of these settings, as returned when they were read or last changed."
+          },
+          "voice": {
+            "description": "null removes the voice.",
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "friendly",
+                  "professional",
+                  "casual",
+                  "confident",
+                  "playful",
+                  "expert"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "writer_notes": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "image_instructions": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "confirm": {
+            "default": false,
+            "description": "false: nothing changes and a preview is returned. true: the change is made.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "version"
+        ]
+      }
+    },
+    {
+      "name": "update_sections",
+      "description": "Set the parts every article gets, like an FAQ or a call to action. Takes the full list in order: existing sections keep their section_id, new sections have none, and sections left out are removed. Without confirm: true it changes nothing and returns the changes. Rankpilot checks new and changed text before it saves.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "website_id": {
+            "description": "The website id. Needed when the account has more than one website.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "The version of these settings, as returned when they were read or last changed."
+          },
+          "sections": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "section_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "preset": {
+                  "description": "Needed for a new section.",
+                  "type": "string",
+                  "enum": [
+                    "Author Byline",
+                    "Author Bio",
+                    "Business Ownership",
+                    "Contact Details",
+                    "Address / Service Area",
+                    "Editorial Policy",
+                    "Privacy Policy",
+                    "Disclaimer",
+                    "Call to Action",
+                    "Affiliate Disclosure",
+                    "Medical Reviewer",
+                    "Custom section"
+                  ]
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "content": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                "placement": {
+                  "type": "string",
+                  "enum": [
+                    "top",
+                    "after-intro",
+                    "mid",
+                    "before-conclusion",
+                    "end"
+                  ]
+                },
+                "enabled": {
+                  "default": true,
+                  "type": "boolean"
+                },
+                "apply_to": {
+                  "default": "all",
+                  "description": "selected is only for the Medical Reviewer section.",
+                  "type": "string",
+                  "enum": [
+                    "all",
+                    "selected"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "content",
+                "placement"
+              ]
+            }
+          },
+          "confirm": {
+            "default": false,
+            "description": "false: nothing changes and a preview is returned. true: the change is made.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "version",
+          "sections"
+        ]
+      }
+    },
+    {
+      "name": "rescan_website",
+      "description": "Read the live website again and suggest new services, service areas, competitors, audience and timezone. Saves nothing in the profile. Possible once every 24 hours for each website. It takes up to a few minutes.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "website_id": {
+            "description": "The website id. Needed when the account has more than one website.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          }
+        }
+      }
+    },
+    {
+      "name": "set_automation",
+      "description": "Turn automatic publishing on or off and choose the days, for the whole account of the user. Articles are written every day either way; on other days they are kept as drafts. Without confirm: true it changes nothing and returns the changes.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "The version of these settings, as returned when they were read or last changed."
+          },
+          "on": {
+            "type": "boolean"
+          },
+          "days": {
+            "description": "The days to publish. An empty list means no day.",
+            "maxItems": 7,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "sunday",
+                "monday",
+                "tuesday",
+                "wednesday",
+                "thursday",
+                "friday",
+                "saturday"
+              ]
+            }
+          },
+          "confirm": {
+            "default": false,
+            "description": "false: nothing changes and a preview is returned. true: the change is made.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "version"
+        ]
+      }
+    },
+    {
+      "name": "give_article_feedback",
+      "description": "Save the user's rating and comment for a written article, the same as in the dashboard. It does not change future articles by itself.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "website_id": {
+            "description": "The website id. Needed when the account has more than one website.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "language_id": {
+            "description": "The language id. Needed when the website has more than one language.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "article_id": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "rating": {
+            "type": "string",
+            "enum": [
+              "happy",
+              "neutral",
+              "sad"
+            ]
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "article_id",
+          "rating"
+        ]
+      }
+    },
+    {
+      "name": "get_site_health",
+      "description": "Show the website's last Site Health scan: score, problems with why they matter and how to fix them, pages with each problem, and if a scan is running or failed. With problem it lists every page with that problem.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "website_id": {
+            "description": "The website id. Needed when the account has more than one website.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "problem": {
+            "description": "A problem key from the problems list.",
+            "type": "string",
+            "enum": [
+              "unreachable",
+              "broken",
+              "slow",
+              "realSlow",
+              "noTitle",
+              "noindex",
+              "wrongCanonical",
+              "notHttps",
+              "certExpiring",
+              "googleBlocked",
+              "aiBlocked",
+              "noDescription",
+              "noAlt",
+              "brokenImage",
+              "insecureFiles",
+              "slowServer",
+              "duplicateContent",
+              "orphanPage",
+              "redirectChain",
+              "fake404",
+              "twoHeadings",
+              "noHeading",
+              "titleLength",
+              "noViewport",
+              "noSitemap",
+              "sitemapErrors",
+              "aiGuide",
+              "noSchema",
+              "noContact",
+              "noSharePreview",
+              "duplicateTitle"
+            ]
+          },
+          "page": {
+            "default": 1,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "default": 25,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        }
+      }
+    },
+    {
+      "name": "run_site_scan",
+      "description": "Start a new Site Health scan of the website, the same as Check again in the dashboard. Account owner only. Not possible again within a few minutes of the last scan. The scan takes a few minutes.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "website_id": {
+            "description": "The website id. Needed when the account has more than one website.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          }
+        }
+      }
+    },
+    {
+      "name": "request_site_fix_quote",
+      "description": "Ask Rankpilot's SEO team for a free quote to fix the problems of the last Site Health scan. The team emails the quote to the user. Once every 24 hours for each website. Without confirm: true it sends nothing and returns what would be sent.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "website_id": {
+            "description": "The website id. Needed when the account has more than one website.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "confirm": {
+            "default": false,
+            "description": "false: nothing is sent and a preview is returned. true: the request is sent.",
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_ai_visibility",
+      "description": "Show if ChatGPT, Gemini and Claude mention the business: score, trend over the last checks, results per AI tool, the questions asked with gaps, and AI visitors. For one website language. With question_key it shows the answers, reasons and sources for one question.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "website_id": {
+            "description": "The website id. Needed when the account has more than one website.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "language_id": {
+            "description": "The language id. Needed when the website has more than one language.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "question_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "page": {
+            "default": 1,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "default": 25,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        }
+      }
+    },
+    {
+      "name": "set_ai_visibility",
+      "description": "Turn AI Visibility checks on or off for all languages of a website. Account owner only, paid plans only. Without confirm: true it changes nothing and returns the effect.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "website_id": {
+            "description": "The website id. Needed when the account has more than one website.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "on": {
+            "type": "boolean"
+          },
+          "confirm": {
+            "default": false,
+            "description": "false: nothing changes and a preview is returned. true: the change is made.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "on"
+        ]
+      }
+    },
+    {
+      "name": "get_language_reach",
+      "description": "Show which languages the website could add, with its Google impressions in the countries that speak each one. Uses the website's Google Search Console data. Each language has how_to_add: the steps to add it in the dashboard.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "website_id": {
+            "description": "The website id. Needed when the account has more than one website.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_team",
+      "description": "Show the user's own team: seats, members and open invites, with the ids needed to remove them. Account owner only.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {}
+      }
+    },
+    {
+      "name": "invite_team_member",
+      "description": "Invite a person to the user's own team by email. Account owner only. Without confirm: true it sends nothing and returns the address, what happens and an invite_check. With confirm: true and that invite_check it sends a real email.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+            "description": "The email address to invite."
+          },
+          "confirm": {
+            "default": false,
+            "description": "false: nothing is sent and a preview is returned. true: the invite email is sent.",
+            "type": "boolean"
+          },
+          "invite_check": {
+            "description": "The invite_check returned by the preview. Needed with confirm: true.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "email"
+        ]
+      }
+    },
+    {
+      "name": "remove_team_member",
+      "description": "Remove a member from the user's own team, or cancel an open invite. Account owner only. Takes a member_id or an invite_id. Without confirm: true it changes nothing and returns who it is and what happens.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "member_id": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "invite_id": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "confirm": {
+            "default": false,
+            "description": "false: nothing changes and a preview is returned. true: the change is made.",
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_referrals",
+      "description": "Show the user's own referral link, how it works, the account credit and the state of each referral.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "page": {
+            "default": 1,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "default": 25,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        }
+      }
+    },
+    {
+      "name": "get_rss_feed",
+      "description": "Show the RSS feed link of a website, for website builders that import articles from a feed. One link for each language. Account owner only.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "website_id": {
+            "description": "The website id. Needed when the account has more than one website.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          }
+        }
+      }
+    },
+    {
+      "name": "publish_article",
+      "description": "Publish an article now to all connected platforms of the website. Without confirm: true it publishes nothing and returns what would happen.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "website_id": {
+            "description": "The website id. Needed when the account has more than one website.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "language_id": {
+            "description": "The language id. Needed when the website has more than one language.",
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "article_id": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$"
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "The article version, as returned when the article was read or saved."
+          },
+          "confirm": {
+            "default": false,
+            "description": "false: nothing is published and a preview is returned. true: the article is published.",
+            "type": "boolean"
+          },
+          "allow_second_post": {
+            "default": false,
+            "description": "true allows a second post when the article is already posted on a platform.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "article_id",
+          "version"
+        ]
+      }
+    }
+  ]
+}

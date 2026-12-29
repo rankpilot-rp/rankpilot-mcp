@@ -1,0 +1,16 @@
+{
+  "name": "rankpilot",
+  "displayName": "Rankpilot.dev - SEO Autopilot",
+  "version": "1.0.0",
+  "description": "Plan, edit and publish your Rankpilot SEO articles, and check your traffic, site health and AI visibility, by chatting with Claude. You need a Rankpilot account with an active plan or free trial.",
+  "author": {
+    "name": "Elite CG Media",
+    "email": "info@rankpilot.dev",
+    "url": "https://rankpilot.dev"
+  },
+  "homepage": "https://rankpilot.dev/features/claude-mcp",
+  "privacyPolicyUrl": "https://rankpilot.dev/privacy-policy",
+  "repository": "https://github.com/rankpilot-rp/rankpilot-mcp",
+  "license": "MIT",
+  "keywords": ["seo", "blog", "content calendar", "publishing", "keywords", "site health", "ai visibility"]
+}
